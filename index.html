@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickBite — Food Delivery</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      background: #fdfdfd;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #ff6a00, #ff3c3c);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      background: #222;
+      padding: 0.8rem;
+    }
+    nav a {
+      color: #fff;
+      font-weight: bold;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #ff6a00;
+    }
+    .section {
+      display: none;
+      padding: 2rem;
+      max-width: 900px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+    .menu-item {
+      border: 1px solid #eee;
+      border-radius: 10px;
+      text-align: center;
+      padding: 0.5rem;
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.3s, border 0.3s, box-shadow .2s;
+    }
+    .menu-item:hover {
+      transform: translateY(-5px);
+      border-color: #ff6a00;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .menu-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .log {
+      background: #111;
+      color: #0f0;
+      padding: 0.7rem;
+      font-size: 0.9rem;
+      height: 160px;
+      overflow-y: auto;
+      border-radius: 6px;
+    }
+    button {
+      background: #ff6a00;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      margin: 0.5rem 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #ff3c3c;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #222;
+      color: white;
+    }
+
+    /* small responsive tweaks */
+    @media (max-width: 520px) {
+      .menu-item img { height: 100px; }
+      .menu-grid { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍕 QuickBite Delivery</h1>
+    <p>Demonstrating Observer, Strategy & Command Patterns</p>
+  </header>
+
+  <!-- Navbar -->
+  <nav>
+    <a href="#" onclick="showSection('home')">🏠 Home</a>
+    <a href="#" onclick="showSection('observer')">👀 Observer</a>
+    <a href="#" onclick="showSection('strategy')">🚴 Strategy</a>
+    <a href="#" onclick="showSection('command')">🛒 Command</a>
+  </nav>
+
+  <!-- Home -->
+  <section id="home" class="section" style="display:block;">
+    <div class="card">
+      <h2>Welcome to QuickBite</h2>
+      <p>A mini Food Delivery demo showing <strong>Behavioral Design Patterns</strong> in action.</p>
+      <button onclick="showSection('observer')">Start Demo →</button>
+    </div>
+  </section>
+
+  <!-- Observer -->
+  <section id="observer" class="section">
+    <div class="card">
+      <h3>Observer Pattern — Restaurant notifies Agents</h3>
+      <label>Restaurant:</label>
+      <select id="restaurantSelect">
+        <option value="Biryani House">Biryani House</option>
+        <option value="Veg Delight">Veg Delight</option>
+        <option value="Urban Tandoor">Urban Tandoor</option>
+      </select>
+
+      <label>Delivery Agent:</label>
+      <select id="agentSelect">
+        <option value="Arjun">Arjun</option>
+        <option value="Maya">Maya</option>
+        <option value="Rahul">Rahul</option>
+      </select>
+      <button onclick="addAgent()">➕ Add Agent</button>
+
+      <ul id="agentList"></ul>
+
+      <input id="orderDesc" placeholder="Order details (e.g., Paneer Tikka #21)" />
+      <button onclick="restaurantReceiveOrder()">📢 Notify Order</button>
+    </div>
+
+    <div class="card">
+      <h4>Agent Notifications</h4>
+      <pre id="notificationLog" class="log"></pre>
+      <h4>Console Log</h4>
+      <pre id="observerLog" class="log"></pre>
+    </div>
+  </section>
+
+  <!-- Strategy -->
+  <section id="strategy" class="section">
+    <div class="card">
+      <h3>Strategy Pattern — Delivery Fee Calculator</h3>
+      <label>Distance (km)</label>
+      <input id="distance" type="number" value="4" />
+      <label>Delivery Type</label>
+      <select id="deliveryType">
+        <option value="standard">Standard</option>
+        <option value="express">Express</option>
+        <option value="free">Free (Coupon)</option>
+      </select>
+      <button onclick="calculateDelivery()">💰 Calculate Fee</button>
+      <p><b>Result:</b> <span id="strategyResult">—</span></p>
+      <pre id="strategyLog" class="log"></pre>
+    </div>
+  </section>
+
+  <!-- Command -->
+  <section id="command" class="section">
+    <div class="card">
+      <h3>Command Pattern — Cart & Orders</h3>
+      <div class="menu-grid">
+        <!-- Burger -->
+        <div class="menu-item" onclick="addToCartFromMenu(this)" data-name="Burger" data-price="120">
+          <img loading="lazy" alt="Burger" src="https://upload.wikimedia.org/wikipedia/commons/0/0b/RedDot_Burger.jpg" />
+          <p>Burger - ₹120</p>
+        </div>
+
+        <!-- Pizza -->
+        <div class="menu-item" onclick="addToCartFromMenu(this)" data-name="Pizza" data-price="250">
+          <img loading="lazy" alt="Pizza" src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Supreme_pizza.jpg" />
+          <p>Pizza - ₹250</p>
+        </div>
+
+        <!-- Fries -->
+        <div class="menu-item" onclick="addToCartFromMenu(this)" data-name="Fries" data-price="90">
+          <img loading="lazy" alt="Fries" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/French_Fries.JPG/500px-French_Fries.JPG" />
+          <p>Fries - ₹90</p>
+        </div>
+
+        <!-- Ice Cream -->
+        <div class="menu-item" onclick="addToCartFromMenu(this)" data-name="Ice Cream" data-price="100">
+          <img loading="lazy" alt="Ice Cream" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Ice_cream_with_whipped_cream%2C_chocolate_syrup%2C_and_a_wafer_%28cropped%29.jpg/500px-Ice_cream_with_whipped_cream%2C_chocolate_syrup%2C_and_a_wafer_%28cropped%29.jpg" />
+          <p>Ice Cream - ₹100</p>
+        </div>
+      </div>
+
+      <h4>Add Custom Item</h4>
+      <input id="menuItem" placeholder="Name" />
+      <input id="menuPrice" type="number" placeholder="Price" />
+      <button onclick="addMenuItem()">➕ Add to Cart</button>
+
+      <h4>Cart</h4>
+      <ul id="cartList"></ul>
+      <p><b>Total: ₹<span id="cartTotal">0</span></b></p>
+
+      <button onclick="placeOrder()">✅ Place Order</button>
+      <button onclick="cancelLastOrder()">❌ Cancel Last</button>
+      <button onclick="trackOrderPopup()">📍 Track Order</button>
+      <button onclick="clearAllOrders()">🧹 Clear All</button>
+      <pre id="commandLog" class="log"></pre>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 QuickBite Demo — Observer | Strategy | Command</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+  </script>
+</body>
+</html>
